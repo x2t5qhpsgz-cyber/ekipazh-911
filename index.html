@@ -796,5 +796,20 @@ document.body.classList.remove('nojs');resize();setMute(mute);menu();camera(0,1)
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state==='menu'){menuTop=$('menu').firstElementChild.offsetTop||menuTop;camera(0,1)}});
 }
 </script>
+<script>
+/* Лічильник відвідувань: надсилає лише «зайшли / почали зміну / завершили», без імен і будь-яких особистих даних */
+(function(){
+  var URL_='https://ekipazh-911.higgsfield.app/api/visit',K='e911_seen',s=null,ok=true,x=/[?&]test\b/.test(location.search);
+  function hit(b){if(x)b.x=1;try{fetch(URL_,{method:'POST',body:JSON.stringify(b),keepalive:true,credentials:'omit'}).then(function(q){if(q.ok&&b.e==='open')save()}).catch(function(){})}catch(e){}}
+  var day=new Date();day=day.getFullYear()+'-'+(day.getMonth()+1)+'-'+day.getDate();
+  try{s=JSON.parse(localStorage.getItem(K))}catch(e){ok=false}
+  var now=Date.now();
+  function save(){try{localStorage.setItem(K,JSON.stringify({d:day,t:now}))}catch(e){}}
+  if(!s||s.d!==day||now-s.t>18e5)hit({e:'open',n:ok&&!s?1:0,d:ok&&(!s||s.d!==day)?1:0});else save();
+  ['go','again'].forEach(function(i){var b=document.getElementById(i);if(b)b.addEventListener('click',function(){hit({e:'play'})})});
+  var end=document.getElementById('end');
+  if(end&&window.MutationObserver){var was=end.hidden;new MutationObserver(function(){if(was&&!end.hidden)hit({e:'end'});was=end.hidden}).observe(end,{attributes:true,attributeFilter:['hidden']})}
+})();
+</script>
 </body>
 </html>
