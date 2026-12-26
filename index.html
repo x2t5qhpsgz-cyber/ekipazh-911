@@ -30,14 +30,11 @@ button{cursor:pointer;border:0}
 
 /* HUD */
 #hud{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;padding:calc(12px + var(--st)) 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.bar{width:100%;max-width:900px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bar{width:100%;max-width:900px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
 .chip{background:var(--navy);color:#fff;border-radius:14px;height:46px;display:inline-flex;align-items:center;padding:0 14px;font-weight:800;font-variant-numeric:tabular-nums}
 #lives{gap:5px;justify-self:start;padding:0 11px}
 #lives svg{width:22px;height:25px;transition:opacity .3s,transform .3s}
 #lives svg.off{opacity:.22;transform:scale(.8)}
-#clock{flex-direction:column;justify-content:center;gap:3px;font-size:20px;line-height:1;min-width:92px}
-#clock i{display:block;width:100%;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
-#clock b{display:block;height:100%;width:100%;background:var(--yel)}
 #score{justify-self:end;flex-direction:column;justify-content:center;align-items:flex-end;gap:4px;font-size:18px;line-height:1}
 .ln{display:flex;align-items:center;gap:6px}
 #mult{background:var(--yel);color:var(--navy);border-radius:6px;padding:2px 6px;font-size:13px}
@@ -190,7 +187,6 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 <div id="hud" hidden>
   <div class="bar">
     <div class="chip" id="lives" role="img" aria-label="Залишилось спроб: 3"></div>
-    <div class="chip" id="clock"><span id="time">2:00</span><i><b id="prog"></b></i></div>
     <div class="chip" id="score"><span class="ln"><span id="pts">0</span><span id="mult" hidden></span></span><span class="ln" id="cn"><svg class="co" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#coin"/></svg><span id="cns">0</span></span></div>
   </div>
   <div id="msg" class="away" aria-live="polite">
@@ -223,7 +219,7 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
   </div>
 </section>
 
-<section class="scr" id="pause" hidden><div class="card"><h2>Пауза</h2><button class="go" id="res">Далі</button><button class="alt" id="quit">У меню</button></div></section>
+<section class="scr" id="pause" hidden><div class="card"><h2>Пауза</h2><button class="go" id="res">Далі</button><button class="alt" id="quit">Завершити зміну</button></div></section>
 
 <section class="scr" id="end" hidden>
   <div class="card">
@@ -273,7 +269,6 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 /* ───────── Налаштування: тут можна міняти без знання коду ───────── */
 const CFG={
   newYear:true,              // новорічне оформлення: сніг, ялинки, Дід Мороз. Після свят постав false
-  shift:120,                 // тривалість зміни в секундах, угорі йде зворотний відлік
   promo:'',                  // текст акції на фінальному екрані, наприклад: 'Покажи результат і отримай ...'
   insta:'https://www.instagram.com/ukrohorona',
   handle:'@ukrohorona',
@@ -293,7 +288,7 @@ const CFG={
 const $=i=>document.getElementById(i),cv=$('c'),main=cv.getContext('2d',{alpha:false});
 let g=main,W=0,H=0,DPR=1,S=1,CX=0,CY=0,VX=0,VY=0,CH=1000;
 const cam={x:0,y:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {PI,sin,cos,abs,min,max,hypot,floor,ceil,round,random,atan2,exp}=Math,TAU=PI*2;
+const {PI,sin,cos,abs,min,max,hypot,floor,round,random,atan2,exp}=Math,TAU=PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[floor(random()*a.length)];
 const adiff=(a,b)=>{let d=(a-b)%TAU;return d>PI?d-TAU:d<-PI?d+TAU:d};
 const fmt=n=>String(round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
@@ -416,11 +411,11 @@ const UPC=[100,300,700],UP={ // ціни рівнів і самі поліпше
   turbo:{n:'Термос із кавою',d:'Турбо довше на 1 с',i:'M4 6h13v2h2a3.300 3.300 0 0 1 0 7h-2.300A5 5 0 0 1 12 19H9a5 5 0 0 1-5-5zM17 10v3h2a1.500 1.500 0 0 0 0-3z'},
   mag:{n:'Магніт',d:'Монети самі летять до машини',i:'M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0zM4 5.500h5V7H4zM15 5.500h5V7h-5z'}};
 const DAILY=[50,75,100,125,150,200,300]; // бонус дня, сім днів поспіль
-const TASKS=[ // текст, нагорода, умова (s: зміна, ok: доїхав до кінця зміни)
+const TASKS=[ // текст, нагорода, умова (s: зміна)
   ['Закрий 3 виклики за зміну',40,s=>s.saved>=3],['Збери 25 монет на дорогах',40,s=>s.road>=25],['Закрий 4 виклики поспіль',60,s=>s.bestSer>=4],['Відкрий сейф у місті',60,s=>s.safes>=1],
-  ['Закрий 8 викликів за зміну',80,s=>s.saved>=8],['Доїдь на виклик швидше ніж за 4 секунди',80,s=>s.fast>0&&s.fast<4],['Здай зміну: протримайся до кінця',120,(s,ok)=>ok],['Збери 60 монет на дорогах',120,s=>s.road>=60],
-  ['Закрий 8 викликів поспіль',150,s=>s.bestSer>=8],['Здай зміну, маючи не більше 3 подряпин',200,(s,ok)=>ok&&s.crash<=3],['Здай зміну з трьома щитами',250,(s,ok)=>ok&&s.lives>=3],['Набери 10 000 очок за зміну',400,s=>s.score>=10000]];
-function task(ok){const t=TASKS[bk.task];if(!t||st.task||!t[2](st,ok))return;st.task=t[1];bk.task++;earn(t[1]);sfx.win();say('Завдання виконано: +'+word(t[1]),t[0],'good')}
+  ['Закрий 8 викликів за зміну',80,s=>s.saved>=8],['Доїдь на виклик швидше ніж за 4 секунди',80,s=>s.fast>0&&s.fast<4],['Закрий 12 викликів за зміну',120,s=>s.saved>=12],['Збери 60 монет на дорогах',120,s=>s.road>=60],
+  ['Закрий 8 викликів поспіль',150,s=>s.bestSer>=8],['Закрий 10 викликів, маючи не більше 3 подряпин',200,s=>s.saved>=10&&s.crash<=3],['Закрий 15 викликів і збережи всі три щити',250,s=>s.saved>=15&&s.lives>=3],['Набери 10 000 очок за зміну',400,s=>s.score>=10000]];
+function task(){const t=TASKS[bk.task];if(!t||st.task||!t[2](st))return;st.task=t[1];bk.task++;earn(t[1]);sfx.win();say('Завдання виконано: +'+word(t[1]),t[0],'good')}
 
 /* ───────── Стан гри ───────── */
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -429,7 +424,7 @@ if(!CREW[car]||!owns(car))car='patrol';
 const START={x:HQ.cx-6,y:blocks.find(b=>b.t==='H').y1+36};
 const pl={x:START.x,y:START.y,a:0,vx:0,vy:0,turbo:0,hit:0,lat:0};
 let traffic=[],alarms=[],pick_=[],parts=[],skids=[],floats=[],path=null;
-function fresh(){sled=null;st={ded:0,gifts:0,dedT:9,road:0,pay:0,gift:0,task:0,safes:0,chain:0,chainT:0,safeT:12,score:0,lives:3,ser:0,bestSer:0,saved:0,total:0,fast:0,crash:0,next:.6,moved:0,pickT:7,tick:0};T=0;alarms=[];pick_=[];parts=[];skids=[];floats=[];path=null;
+function fresh(){sled=null;st={bank:0,ded:0,gifts:0,dedT:9,road:0,pay:0,gift:0,task:0,safes:0,chain:0,chainT:0,safeT:12,score:0,lives:3,ser:0,bestSer:0,saved:0,total:0,fast:0,crash:0,next:.6,moved:0,pickT:7,tick:0};T=0;alarms=[];pick_=[];parts=[];skids=[];floats=[];path=null;
   for(const b of blds)b.ok=0,b.al=null;Object.assign(pl,{x:START.x,y:START.y,a:0,vx:0,vy:0,turbo:0,hit:0});traffic=[];for(let k=0;k<15;k++)spawnCar(330);rows=[];for(let k=0;k<32;k++){const r={s:-1,c:[]};rows.push(r);layRow(r,150)}setHour(8)}
 const NX=i=>i*P+HR;
 let rows=[];const SEG=[];for(let i=0;i<=COLS;i++)for(let j=0;j<=ROWS;j++){if(j<ROWS)SEG.push([NX(i),j*P+R+35,0,1]);if(i<COLS)SEG.push([i*P+R+35,NX(j),1,0])}
@@ -513,26 +508,28 @@ function moveTraffic(dt){const tr=trams(),all=traffic.concat(tr,[pl]);
   const stop=ahead(tr[0],tramD,0,traffic.concat([pl]),90);wait=stop?wait+dt:0;tramV+=clamp((stop&&wait<3?0:150)-tramV,-420*dt,90*dt);tramX+=tramD*tramV*dt;if(tramX>WX+500||tramX<-500)tramD*=-1}
 
 /* ───────── Виклики ───────── */
+// Зміна не має кінця за часом. DAY: секунди на повну добу в місті; hard: складність, 0 на старті, 1 за DAY, далі повільно до 2
+const DAY=120,hard=()=>T<DAY?T/DAY:1+min(1,(T-DAY)/480);
 let msgT=0;
 function say(a,b,cls=''){$('m1').textContent=a;$('m2').textContent=b;$('msg').className=cls;msgT=3.4}
 function newAlarm(){const far=st.total?1750:760,o=targets.filter(b=>!b.al&&!b.ok&&hypot(b.zx-pl.x,b.zy-pl.y)>330&&hypot(b.zx-pl.x,b.zy-pl.y)<far&&alarms.every(a=>hypot(a.b.zx-b.zx,a.b.zy-b.zy)>240));if(!o.length)return;
-  const b=pick(o),d=route(pl.x,pl.y,b.zx,b.zy).d,q=T/CFG.shift,busy=alarms.reduce((s,a)=>s+a.left*.5,0),t=d/lerp(215,255,q)+lerp(9,6,q)+max(0,4-T/9)+busy+1.2*up('radio');
+  const b=pick(o),d=route(pl.x,pl.y,b.zx,b.zy).d,q=hard(),busy=min(alarms.length*6,alarms.reduce((s,a)=>s+a.left*.5,0)),t=d/lerp(215,255,q)+lerp(9,6,q)+max(0,4-T/9)+busy+1.2*up('radio');
   const s=pick(b.type==='event'?SENS.event:SENS.any);alarms.push(b.al={b,left:t,max:t,age:0});st.total++;sfx.alarm();say(b.name,s)}
 function solve(a){const b=a.b;st.ser++;st.bestSer=max(st.bestSer,st.ser);const m=mult(),p=round((100+100*a.left/a.max)/10)*10*m;st.score+=p;st.saved++;const cn=round(10+6*a.left/a.max)+(st.ser%5?0:20);st.pay+=cn;if(!st.fast||a.age<st.fast)st.fast=a.age;b.al=null;b.ok=1;b.okT=T;alarms.splice(alarms.indexOf(a),1);
   sfx.save();say('Об’єкт у безпеці',pick(FIN[b.type]),'good');floats.push({x:b.cx,y:b.cy,z:b.h+20,t:'+'+fmt(p),life:1.4});floats.push({x:b.zx,y:b.zy+64,z:0,t:(st.ser%5?'+':'Серія '+st.ser+': +')+word(cn),life:1.6});for(let k=0;k<(calm?8:34);k++)part(b.zx,b.zy,20,pick(['#1f55e0','#ffc60b','#1fa83c','#ffffff']),260,.9,4)}
 const mult=()=>1+min(4,floor(st.ser/2))*.5;
-function miss(a){a.b.al=null;alarms.splice(alarms.indexOf(a),1);st.lives--;st.ser=0;sfx.miss();shake=calm?0:7;say('Не встигли','На '+(a.b.type==='event'?'подію':'об’єкт')+' виїхав інший екіпаж','bad');if(st.lives<=0)finish(false)}
+function miss(a){a.b.al=null;alarms.splice(alarms.indexOf(a),1);st.lives--;st.ser=0;sfx.miss();shake=calm?0:7;say('Не встигли','На '+(a.b.type==='event'?'подію':'об’єкт')+' виїхав інший екіпаж','bad');if(st.lives<=0)finish()}
 function step(dt){
-  winterStep(dt);T+=dt;setHour(8+T/CFG.shift*24);drive(dt/2);drive(dt/2);moveTraffic(dt);
-  const q=T/CFG.shift,lim=T<18?1:T<66?2:3;st.next-=dt;if(st.next<=0&&alarms.length<lim&&T<CFG.shift-8){newAlarm();st.next=lerp(6,3.4,q)}if(!alarms.length)st.next=min(st.next,.7);
+  winterStep(dt);T+=dt;setHour(8+T/DAY*24);drive(dt/2);drive(dt/2);moveTraffic(dt);
+  const q=hard(),lim=T<18?1:T<66?2:3;st.next-=dt;if(st.next<=0&&alarms.length<lim){newAlarm();st.next=lerp(6,3.4,q)}if(!alarms.length)st.next=min(st.next,.7);
   for(const a of [...alarms]){a.left-=dt;a.age+=dt;if(hypot(a.b.zx-pl.x,a.b.zy-pl.y)<64)solve(a);else if(a.left<=0){miss(a);if(state!=='play')return}}
   alarms.sort((a,b)=>a.left-b.left);path=alarms[0]?route(pl.x,pl.y,alarms[0].b.zx,alarms[0].b.zy):null;
   if(alarms[0]&&alarms[0].left<4){st.tick-=dt;if(st.tick<=0){sfx.tick();st.tick=.5}}
-  coins(dt);task(false);st.safeT-=dt;if(st.safeT<=0&&T<CFG.shift-10&&!pick_.some(p=>p.k==='safe')){const q=pick(SEG),x=q[0]+q[2]*80,y=q[1]+q[3]*80,d=hypot(x-pl.x,y-pl.y);if(d>420&&d<1050)pick_.push({x,y,k:'safe',life:20})}
+  coins(dt);task();st.safeT-=dt;if(st.safeT<=0&&!pick_.some(p=>p.k==='safe')){const q=pick(SEG),x=q[0]+q[2]*80,y=q[1]+q[3]*80,d=hypot(x-pl.x,y-pl.y);if(d>420&&d<1050)pick_.push({x,y,k:'safe',life:20})}
   st.pickT-=dt;if(st.pickT<=0&&pick_.filter(p=>p.k!=='safe'&&p.k!=='gift').length<2){const v=random()<.5,i=floor(random()*(COLS+1)),j=floor(random()*(ROWS+1)),o=90+random()*180;const x=v?NX(i):min(WX-90,NX(i)+o),y=v?min(WY-90,NX(j)+o):NX(j);if(hypot(x-pl.x,y-pl.y)<1200&&hypot(x-pl.x,y-pl.y)>260){pick_.push({x,y,k:random()<.55?'cafe':'hub',life:16});st.pickT=6}}
   for(const p of [...pick_]){p.life-=dt;const got=hypot(p.x-pl.x,p.y-pl.y)<46&&!(p.z>45);if(got&&p.k==='gift')unwrap(p);else if(got){if(p.k!=='safe')sfx.get();if(p.k==='safe')crack(p);else if(p.k==='cafe'){pl.turbo=4+up('turbo');floats.push({x:p.x,y:p.y,z:30,t:'Турбо!',life:1.1})}else{for(const a of alarms){a.left+=5;a.max=max(a.max,a.left)}floats.push({x:p.x,y:p.y,z:30,t:'+5 секунд',life:1.1})}}if(got||p.life<0){pick_.splice(pick_.indexOf(p),1);if(p.k==='safe')st.safeT=max(st.safeT,18)}}
-  if(traffic.length<15+T*.07)spawnCar(800);
-  if(T>=CFG.shift)finish(true)}
+  if(traffic.length<15+min(T,DAY)*.07)spawnCar(800);
+  for(const b of targets)if(b.ok&&T-b.okT>45)b.ok=0} // врятований об’єкт згодом знову може викликати екіпаж
 function fx(dt){clock+=dt;blink=floor(clock*5);shake=max(0,shake-dt*28);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(!p.puff){p.vz-=330*dt;if(p.z<0){p.z=0;p.vz*=-.35;p.vx*=.6;p.vy*=.6}}p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const s of skids)s[4]-=dt;skids=skids.filter(s=>s[4]>0).slice(-220);for(const f of floats){f.life-=dt;f.z+=34*dt}floats=floats.filter(f=>f.life>0)}
 
@@ -591,7 +588,7 @@ let sled=null;
 function callSled(){const port=H>W,ver=random()<(port?.75:.25),d=random()<.5?1:-1,far=(ver?H:W)/S/2+330,i=clamp(round(((ver?pl.x:pl.y)-HR)/P),0,ver?COLS:ROWS),l=NX(i),c=ver?pl.y:pl.x,lim=(ver?WY:WX)-60;
   const drop=[-190,20,230,440].map(o=>c+o*d).filter(v=>v>60&&v<lim);if(drop.length<2)return false;sled={ver,d,l,p:c-far*d,to:c+far*d,v:560,drop,n:0};sfx.bells();say('Дід Мороз над містом!','Збирай подарунки на дорозі','good');return true}
 const sledXY=s=>s.ver?[s.l,s.p]:[s.p,s.l];
-function winterStep(dt){if(!NYW)return;st.dedT-=dt;if(!sled&&st.dedT<=0&&T<CFG.shift-9)st.dedT=callSled()?rnd01(21,27):3;
+function winterStep(dt){if(!NYW)return;st.dedT-=dt;if(!sled&&st.dedT<=0)st.dedT=callSled()?rnd01(21,27):3;
   if(sled){sled.p+=sled.v*sled.d*dt;while(sled.drop.length&&(sled.p-sled.drop[0])*sled.d>=0){const q=sled.drop.shift(),o=(random()-.5)*62;pick_.push({x:sled.ver?sled.l+o:q,y:sled.ver?q:sled.l+o,k:'gift',life:17,z:150,vz:0,i:floor(random()*5),r:14})}if((sled.p-sled.to)*sled.d>0)sled=null}
   for(const p of pick_)if(p.k==='gift'&&p.z>0){p.vz=min(p.vz+420*dt,150);p.z=max(0,p.z-p.vz*dt)}}
 const rnd01=(a,b)=>a+random()*(b-a);
@@ -737,8 +734,8 @@ function camera(dt,snap){const m=state==='menu',tall=W<=760||W<=H,z=m?1:0;menuZo
   if(!m){const l=CX/S-210,r=WX+210-(W-CX)/S,t=CY/S-390,b=WY+190-(H-CY)/S;tx=l<r?clamp(tx,l,r):WX/2;ty=t<b?clamp(ty,t,b):WY/2}
   const f=snap?1:min(1,dt*5);cam.x+=(tx-cam.x)*f;cam.y+=(ty-cam.y)*f}
 let last=0,hudK='';
-function hud(){const lf=max(0,ceil(CFG.shift-T)),m=mult(),cs=st.road+st.pay+st.gift+st.ded,k=[cs,st.score,st.lives,lf,m].join();if(k!==hudK){hudK=k;$('time').textContent=floor(lf/60)+':'+String(lf%60).padStart(2,'0');$('pts').textContent=fmt(st.score);$('cns').textContent=fmt(cs);$('mult').hidden=m<=1;$('mult').textContent='×'+String(m).replace('.',',');
-    [...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=st.lives));$('lives').setAttribute('aria-label','Залишилось спроб: '+max(0,st.lives))}$('prog').style.width=max(0,1-T/CFG.shift)*100+'%';if(!$('hint').hidden&&st.moved>1.6)$('hint').hidden=true}
+function hud(){const m=mult(),cs=haul(),k=[cs,st.score,st.lives,m].join();if(k!==hudK){hudK=k;$('pts').textContent=fmt(st.score);$('cns').textContent=fmt(cs);$('mult').hidden=m<=1;$('mult').textContent='×'+String(m).replace('.',',');
+    [...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=st.lives));$('lives').setAttribute('aria-label','Залишилось спроб: '+max(0,st.lives))}if(!$('hint').hidden&&st.moved>1.6)$('hint').hidden=true}
 function frame(t){const dt=min(.034,(t-last)/1000||0);if(state==='play')pace(t-last);last=t;
   if(state==='play'){step(dt);if(state==='play'){hud();msgT-=dt;if(msgT<0)$('msg').classList.add('away')}}else if(state!=='pause')moveTraffic(dt);
   if(state!=='pause')fx(dt);if(eng){const v=hypot(pl.vx,pl.vy);eng.frequency.value=46+v*.19;engG.gain.value=state==='play'?.05+v*.00012:0}
@@ -747,9 +744,10 @@ function frame(t){const dt=min(.034,(t-last)/1000||0);if(state==='play')pace(t-l
 /* ───────── Екрани ───────── */
 const show=(...a)=>{for(const i of ['menu','hud','pause','end','shop','prizes','story','links'])$(i).hidden=!a.includes(i)};
 function begin(){audio();const w=safe?openSafe(floor(random()*3)):0;fresh();state='play';hudK='';show('hud');$('hint').textContent=matchMedia('(pointer:coarse)').matches?'Веди пальцем туди, куди їхати':'Стрілки або WASD: їхати';$('hint').hidden=false;$('msg').classList.add('away');if(w)say('Сейф за минулу зміну','Усередині було '+word(w),'good');if(document.activeElement)document.activeElement.blur()}
-function pause(){state='pause';for(const k in keys)keys[k]=0;joy=null;show('hud','pause');$('res').focus({preventScroll:true});if(engG)engG.gain.value=0}
+const haul=()=>st.road+st.pay+st.gift+st.ded,bank=()=>{const c=haul();earn(c-st.bank);st.bank=c}; // монети зміни не пропадуть, якщо закрити гру на паузі
+function pause(){state='pause';bank();for(const k in keys)keys[k]=0;joy=null;show('hud','pause');$('res').focus({preventScroll:true});if(engG)engG.gain.value=0}
 function resume(){state='play';show('hud');if(document.activeElement)document.activeElement.blur()}
-function menu(){if(state==='pause')earn(st.road+st.pay+st.gift+st.ded);if(safe)openSafe(floor(random()*3));fresh();state='menu';show('menu');best();lobby()}
+function menu(){if(safe)openSafe(floor(random()*3));fresh();state='menu';show('menu');best();lobby()}
 const today=()=>floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),streak=()=>bk.day===today()-1||bk.day===today()?bk.streak:0;
 const goods=()=>Object.keys(CREW).filter(k=>!owns(k)).map(k=>CREW[k].cost).concat(Object.keys(UP).filter(k=>up(k)<3).map(k=>UPC[up(k)]));
 function lobby(){const c=CREW[car],t=TASKS[bk.task],can=goods().some(p=>p<=bk.coins),got=bk.day===today(),d='+'+DAILY[streak()%7];
@@ -787,12 +785,12 @@ function openSafe(i){if(!safe)return 0;const v=safe[i];[...$('sf').children].for
 function purse(){$('eg').innerHTML=`<span>Гараж <span class="sum">${CO}${fmt(bk.coins)}</span></span>`;$('eg').classList.toggle('hot',goods().some(p=>p<=bk.coins))}
 function best(){const b=store.get('best',0);$('best').hidden=!b;$('best').textContent='Твій рекорд: '+fmt(b)}
 const RANK=[[0,'Стажер групи реагування'],[1500,'Черговий екіпажу'],[4000,'Досвідчений екіпаж'],[7500,'Командир групи'],[11000,'Легенда Одеси']];let rank='';
-function finish(ok){task(ok);state='end';joy=null;alarms.forEach(a=>a.b.al=null);alarms=[];path=null;sfx.end();if(ok){st.score+=st.lives*250;if(st.crash<=3)st.score+=500}
+function finish(){task();state='end';joy=null;alarms.forEach(a=>a.b.al=null);alarms=[];path=null;sfx.end();
   rank=RANK.filter(r=>st.score>=r[0]).pop()[1];const old=store.get('best',0),rec=st.score>old;if(rec)store.set('best',st.score);
-  $('eh').textContent=ok?'Зміну здано!':'Зміну завершено';$('total').textContent=fmt(st.score);$('rank').innerHTML='<b>'+rank+'</b>'+(rec?'Новий рекорд!':'Рекорд: '+fmt(old));
+  $('eh').textContent='Зміну завершено';$('total').textContent=fmt(st.score);$('rank').innerHTML='<b>'+rank+'</b>'+(rec?'Новий рекорд!':'Рекорд: '+fmt(old));
   $('stats').innerHTML=[['Виклики',st.saved+' з '+st.total],['Серія',st.bestSer],['Подряпини',st.crash]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
-  const L=[['За виклики',st.pay],['З доріг',st.road],['Міські сейфи',st.gift],['Подарунки',st.ded]];if(ok)L.push(['Зміну здано',50],['Цілі щити',st.lives*10],['Акуратна їзда',st.crash<=3?30:0]);let sum=L.reduce((a,r)=>a+r[1],0);
-  if(CREW[car].pay){const b=round(sum*CREW[car].pay);L.push(['Легенда +25%',b]);sum+=b}earn(sum);L.push(['Завдання',st.task]);
+  const L=[['За виклики',st.pay],['З доріг',st.road],['Міські сейфи',st.gift],['Подарунки',st.ded],['Акуратна їзда',st.saved>4&&st.crash<=3?30:0]];let sum=L.reduce((a,r)=>a+r[1],0);
+  if(CREW[car].pay){const b=round(sum*CREW[car].pay);L.push(['Легенда +25%',b]);sum+=b}earn(sum-st.bank);L.push(['Завдання',st.task]);
   $('payn').innerHTML='+'+fmt(sum+st.task)+CO;$('payl').innerHTML=L.filter(r=>r[1]).map(r=>`<li>${r[0]}<b>${fmt(r[1])}</b></li>`).join('');
   safe=null;$('sf').innerHTML='';if(st.saved>=3){deal();$('sfh').textContent='Обери сейф: виграш є в кожному'}else $('sfh').textContent='Закрий 3 виклики за зміну, і отримаєш сейф';purse();
   $('promo').hidden=!CFG.promo;$('promo').textContent=CFG.promo;show('end');$('end').querySelector('.card').scrollTop=0;($('sf').firstChild||$('again')).focus({preventScroll:true})}
@@ -809,7 +807,7 @@ async function story(){try{await Promise.all([document.fonts.load('800 40px Mont
   x.fillStyle='#0b1f4d';rr(66,738,520,78,39);x.fill();tx(`Виклики: ${st.saved} з ${st.total}`,40,326,791,'#fff',700,'center');
   if(NYW){const fl=(X,Y,R,c)=>{x.strokeStyle=c;x.lineWidth=R*.13;x.lineCap='round';x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,p=(d,o)=>[X+cos(a+o)*d,Y+sin(a+o)*d];x.moveTo(X,Y);x.lineTo(...p(R,0));for(const k of [.45,.72]){x.moveTo(...p(R*k,0));x.lineTo(...p(R*(k+.24),.3));x.moveTo(...p(R*k,0));x.lineTo(...p(R*(k+.24),-.3))}}x.stroke()};for(const [X,Y,R,c] of [[930,150,92,'#cfe3f6'],[790,250,40,'#dcebf8'],[980,420,56,'#d5e7f7'],[870,560,74,'#cfe3f6'],[1000,690,34,'#dcebf8'],[720,480,28,'#e2eef9']])fl(X,Y,R,c);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();for(let i=0;i<95;i++){const X=(i*197.3)%1080,Y=830+(i*113.7+i*i*3)%810,R=3+(i*7)%6;x.moveTo(X+R,Y);x.arc(X,Y,R,0,TAU)}x.fill()}
   x.fillStyle='#0b1f4d';x.fillRect(0,1650,1080,270);tx('А ти встигнеш?',76,540,1752,'#ffffff',800,'center');tx(CFG.handle,54,540,1836,'#ffc60b',800,'center');
-  g=sv.g;W=sv.W;H=sv.H;DPR=sv.DPR;S=sv.S;CX=sv.CX;CY=sv.CY;cam.x=sv.cx;cam.y=sv.cy;Object.assign(pl,sv.p);traffic=sv.t;skids=sv.sk;setHour(8+T/CFG.shift*24);
+  g=sv.g;W=sv.W;H=sv.H;DPR=sv.DPR;S=sv.S;CX=sv.CX;CY=sv.CY;cam.x=sv.cx;cam.y=sv.cy;Object.assign(pl,sv.p);traffic=sv.t;skids=sv.sk;setHour(8+T/DAY*24);
   const bl=await new Promise(r=>q.toBlob(r,'image/png')),url=URL.createObjectURL(bl),file=new File([bl],'ekipazh-911.png',{type:'image/png'}),can=!!navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches;
   $('simg').src=url;$('save').href=url;$('save').textContent=can?'Поділитися':'Зберегти';$('save').onclick=can?e=>{e.preventDefault();navigator.share({files:[file]}).catch(()=>{})}:null;$('shint').textContent=matchMedia('(pointer:coarse)').matches?'Або натисни на картинку й утримуй, щоб зберегти':'Додай у сторіс і познач '+CFG.handle;$('story').hidden=false}
 
@@ -824,9 +822,9 @@ function thumbs(){const sv=[g,W,H,DPR,S,CX,CY,VX,VY,CH];const key=tkey;setHour(1
 const tap=(id,at,f)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset[at]!=null)f(b.dataset[at])}};
 tap('cars','k',choose);tap('ups','u',tune);tap('sf','s',i=>openSafe(+i));tap('prl','p',i=>swap(+i));
 $('gar').onclick=$('eg').onclick=()=>{audio();shop()};$('shx').onclick=$('prx').onclick=shut;$('day').onclick=daily;$('prb').onclick=()=>{armed=-1;audio();prizes()};$('hm').onclick=menu;
-$('go').onclick=begin;$('again').onclick=begin;$('pz').onclick=pause;$('res').onclick=resume;$('quit').onclick=menu;$('snd').onclick=()=>setMute(!mute);$('mk').onclick=story;$('sx').onclick=()=>$('story').hidden=true;
+$('go').onclick=begin;$('again').onclick=begin;$('pz').onclick=pause;$('res').onclick=resume;$('quit').onclick=()=>st.saved||haul()?finish():menu();$('snd').onclick=()=>setMute(!mute);$('mk').onclick=story;$('sx').onclick=()=>$('story').hidden=true;
 addEventListener('resize',()=>{resize();menuTop=$('menu').firstElementChild.offsetTop||menuTop;camera(0,1);thumbs()});
-if(NYW){document.body.classList.add('ny');document.querySelector('#menu h1').textContent='З Новим роком, екіпаже!';document.querySelector('#menu .lead').textContent='Встигай на виклики, збирай монети й лови подарунки Діда Мороза.';document.querySelector('.real').textContent='Екіпаж працює і в новорічну ніч';$('msg').querySelector('svg').insertAdjacentHTML('beforeend','<path d="M10.500 17C10 6 20 1.500 29 4.500c5 1.700 8.500 6 9 11l-4 .5c-1-3-2.500-4.500-4.500-5.500 2 2 3.500 4 4 7z" fill="#d8272b"/><rect x="9" y="14.500" width="26" height="5.500" rx="2.700" fill="#fff"/><circle cx="37" cy="17" r="3.200" fill="#fff"/>')}
+if(NYW){document.body.classList.add('ny');document.querySelector('#menu h1').textContent='З Новим роком, екіпаже!';document.querySelector('#menu .lead').textContent='Лови подарунки й встигай на виклики. Три пропущені завершують зміну.';document.querySelector('.real').textContent='Екіпаж працює і в новорічну ніч';$('msg').querySelector('svg').insertAdjacentHTML('beforeend','<path d="M10.500 17C10 6 20 1.500 29 4.500c5 1.700 8.500 6 9 11l-4 .5c-1-3-2.500-4.500-4.500-5.500 2 2 3.500 4 4 7z" fill="#d8272b"/><rect x="9" y="14.500" width="26" height="5.500" rx="2.700" fill="#fff"/><circle cx="37" cy="17" r="3.200" fill="#fff"/>')}
 document.body.classList.remove('nojs');resize();setMute(mute);menu();camera(0,1);requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state==='menu'){menuTop=$('menu').firstElementChild.offsetTop||menuTop;camera(0,1)}});
 }
