@@ -54,12 +54,19 @@ button{cursor:pointer;border:0}
 .ic svg{width:22px;height:22px;fill:#fff}
 #hint{position:absolute;left:50%;bottom:calc(132px + var(--sb));transform:translateX(-50%);background:#fff;border-radius:16px;padding:11px 18px;font-weight:700;text-align:center;box-shadow:0 6px 18px #0b1f4d40;width:max-content;max-width:88%}
 
-/* Знак UD з підписом: завжди внизу ліворуч, на кожному екрані. Натискання веде в Instagram автора */
+/* Знак UD з підписом: завжди внизу ліворуч, на кожному екрані. Натискання відкриває список посилань */
 #ud{position:fixed;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));z-index:50;height:34px;padding:0 9px;text-decoration:none;touch-action:manipulation;border-radius:11px;background:#fff;box-shadow:0 3px 12px #0b1f4d40;display:flex;align-items:center}
 #ud::after{content:"";position:absolute;top:-4px;right:-4px;bottom:-10px;left:-10px}
 #ud:active{transform:scale(.96)}
 #ud svg{display:block;width:35px;height:20px;flex:none}
 #ud span{margin-left:8px;font-size:11px;font-weight:700;line-height:1;color:#111;white-space:nowrap}
+
+/* Посилання за знаком UD */
+.lg{background:#eaf0fc;border-radius:18px;padding:11px 12px 12px}
+.lg p{margin:0 0 9px;display:flex;align-items:center;gap:10px;height:30px;font-weight:800;font-size:16px}
+.lg p svg{flex:none;height:30px;width:26px}.lg p svg.u{width:35px;height:20px}
+.lg .alt{background:#fff;grid-auto-flow:column;justify-content:center;gap:8px;min-height:52px}
+.lg .alt svg{width:21px;height:21px;fill:none;stroke:var(--blue);stroke-width:2}
 
 /* Файл відкрито у прев’ю месенджера, де скрипти не працюють */
 #nojs{display:none}
@@ -115,9 +122,9 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 .keys svg{width:24px;height:24px}
 #best{font-weight:700;font-size:14px;margin:0;text-align:center}
 
-#end,#shop,#prizes{align-items:center;justify-content:center;background:#0b1f4d99;pointer-events:auto;padding:calc(12px + var(--st)) 12px calc(52px + var(--sb))}
-#end .card,#shop .card,#prizes .card{width:min(480px,100%);max-height:100%;border-radius:28px;padding:clamp(18px,2.7vh,32px) clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:var(--g)}
-#end,#shop,#prizes{--g:clamp(9px,1.3vh,18px)}
+#end,#shop,#prizes,#links{align-items:center;justify-content:center;background:#0b1f4d99;pointer-events:auto;padding:calc(12px + var(--st)) 12px calc(52px + var(--sb))}
+#end .card,#shop .card,#prizes .card,#links .card{width:min(480px,100%);max-height:100%;border-radius:28px;padding:clamp(18px,2.7vh,32px) clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:var(--g)}
+#end,#shop,#prizes,#links{--g:clamp(9px,1.3vh,18px)}
 .res{display:flex;align-items:center;gap:6px 16px}
 #total{flex:none;font-weight:800;font-size:clamp(44px,6.600vh,72px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #rank{font-weight:700;font-size:14px;line-height:1.25;margin:0}#rank b{display:block;font-weight:800;font-size:15px}
@@ -151,6 +158,8 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 #promo{margin:0;background:#fff6d1;border-radius:14px;padding:10px 14px;font-weight:700;text-align:center}
 #pause{align-items:center;justify-content:center;background:#0b1f4d99;pointer-events:auto;padding:16px}
 #pause .card{border-radius:26px;padding:28px;width:min(340px,100%);display:grid;gap:14px}
+#links{outline:0}#links .card{width:min(400px,100%)}#lkl{display:grid;gap:10px}
+@media(max-height:470px) and (min-width:560px){#links .card{width:min(660px,100%)}#lkl{grid-template-columns:1fr 1fr}}
 #story{align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0b1f4df2;pointer-events:auto;padding:calc(14px + var(--st)) 16px calc(52px + var(--sb));color:#fff;text-align:center}
 #story img{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 140px);border-radius:16px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 #story p{margin:0;font-size:14px}
@@ -253,7 +262,9 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 
 <section class="scr" id="story" hidden><img id="simg" alt="Картка з результатом для сторіс"><p id="shint"></p><div class="two"><a class="go" id="save" download="ekipazh-911.png">Зберегти</a><button class="alt" id="sx">Закрити</button></div></section>
 
-<a id="ud" href="https://www.instagram.com/dava_2014_21_12/" target="_blank" rel="noopener" aria-label="UD, Удіс Давід: Instagram автора"><svg viewBox="0 0 208 120" aria-hidden="true"><path d="M0 0H31V60A29 29 0 0 0 89 60V0H120V60A60 60 0 0 1 0 60ZM129 0H148A60 60 0 0 1 148 120H94.073A69 69 0 0 0 122.61 89H148A29 29 0 0 0 148 31H129Z" fill="#111"/></svg><span aria-hidden="true">Удіс Давід</span></a>
+<section class="scr" id="links" role="dialog" aria-modal="true" aria-labelledby="lkh" tabindex="-1" hidden><div class="card"><h2 id="lkh">Що відкрити?</h2><div id="lkl"></div><button class="go" id="lkx">Закрити</button></div></section>
+
+<button id="ud" aria-haspopup="dialog" aria-label="UD, Удіс Давід: посилання"><svg viewBox="0 0 208 120" aria-hidden="true"><path d="M0 0H31V60A29 29 0 0 0 89 60V0H120V60A60 60 0 0 1 0 60ZM129 0H148A60 60 0 0 1 148 120H94.073A69 69 0 0 0 122.61 89H148A29 29 0 0 0 148 31H129Z" fill="#111" id="udp"/></svg><span aria-hidden="true">Удіс Давід</span></button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="shield"><path d="M0-55L47-28 43-15C42 17 28 41 0 57-28 41-42 17-43-15L-47-28z" fill="#0d3f7a"/><path d="M0-41L34-21 32-12C31 13 21 31 0 43-21 31-31 13-32-12L-34-21z" fill="#fff"/><path d="M-13-17h12v12h-12zM1-17h12v12H1zM-13-3h12V9h-12zM1-3h12V9H1z" fill="#1fa83c"/></g><g id="coin"><circle r="11" fill="#d79f00"/><circle r="9" fill="#ffc60b"/><path d="M0-6L5-3C5 2 3 4.500 0 6-3 4.500-5 2-5-3z" fill="#d79f00"/></g><g id="safe"><path d="M6 42h8v4H6zM34 42h8v4h-8z" fill="#8fa0c2"/><rect x="2" y="3" width="44" height="40" rx="6" fill="#8fa0c2"/><rect x="7" y="8" width="34" height="30" rx="3" fill="#dfe6f3"/><circle cx="24" cy="23" r="9" fill="#ffc60b"/><circle cx="24" cy="23" r="3.500" fill="#0b1f4d"/><path d="M23 11h2v6h-2zM23 29h2v6h-2zM12 22h6v2h-6zM30 22h6v2h-6z" fill="#0b1f4d"/></g></defs></svg>
 
@@ -266,6 +277,11 @@ const CFG={
   promo:'',                  // текст акції на фінальному екрані, наприклад: 'Покажи результат і отримай ...'
   insta:'https://www.instagram.com/ukrohorona',
   handle:'@ukrohorona',
+  // Посилання, які відкриваються після натискання на знак UD
+  links:[
+    {name:'Удіс Давід',mark:'ud',insta:'https://www.instagram.com/dava_2014_21_12/',site:'https://x2t5qhpsgz-cyber.github.io/david/'},
+    {name:'Укрохорона',mark:'shield',insta:'https://www.instagram.com/ukrohorona',site:'https://ukrohorona.com/'}
+  ],
   // Справжні призи фірми за монети. Поки список порожній, кнопки «Призи» в грі немає.
   // Приклад рядка: {name:'Назва призу',cost:1500},
   prizes:[
@@ -453,8 +469,8 @@ function setMute(m){mute=m;store.set('mute',m);if(mg)mg.gain.value=m?0:.5;$('wav
 /* ───────── Керування ───────── */
 const keys={},KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};let joy=null;
 addEventListener('keydown',e=>{const k=KM[e.code];if(k&&state==='play'){keys[k]=1;e.preventDefault()}
-  if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(!$('story').hidden)$('story').hidden=true;else if(!$('shop').hidden||!$('prizes').hidden)shut();else if(state==='play')pause();else if(state==='pause')resume()}
-  if(e.code==='KeyM'&&!e.repeat)setMute(!mute);if((e.code==='Enter'||e.code==='Space')&&state==='menu'&&$('shop').hidden&&$('prizes').hidden&&document.activeElement===document.body){e.preventDefault();begin()}});
+  if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(!$('links').hidden)unlink();else if(!$('story').hidden)$('story').hidden=true;else if(!$('shop').hidden||!$('prizes').hidden)shut();else if(state==='play')pause();else if(state==='pause')resume()}
+  if(e.code==='KeyM'&&!e.repeat)setMute(!mute);if((e.code==='Enter'||e.code==='Space')&&state==='menu'&&$('shop').hidden&&$('prizes').hidden&&$('links').hidden&&document.activeElement===document.body){e.preventDefault();begin()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null});
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{cv.setPointerCapture(e.pointerId)}catch(e){}});
@@ -718,7 +734,7 @@ function frame(t){const dt=min(.034,(t-last)/1000||0);last=t;
   camera(dt);render();requestAnimationFrame(frame)}
 
 /* ───────── Екрани ───────── */
-const show=(...a)=>{for(const i of ['menu','hud','pause','end','shop','prizes','story'])$(i).hidden=!a.includes(i)};
+const show=(...a)=>{for(const i of ['menu','hud','pause','end','shop','prizes','story','links'])$(i).hidden=!a.includes(i)};
 function begin(){audio();const w=safe?openSafe(floor(random()*3)):0;fresh();state='play';hudK='';show('hud');$('hint').textContent=matchMedia('(pointer:coarse)').matches?'Веди пальцем туди, куди їхати':'Стрілки або WASD: їхати';$('hint').hidden=false;$('msg').classList.add('away');if(w)say('Сейф за минулу зміну','Усередині було '+word(w),'good');if(document.activeElement)document.activeElement.blur()}
 function pause(){state='pause';for(const k in keys)keys[k]=0;joy=null;show('hud','pause');$('res').focus({preventScroll:true});if(engG)engG.gain.value=0}
 function resume(){state='play';show('hud');if(document.activeElement)document.activeElement.blur()}
@@ -787,7 +803,12 @@ async function story(){try{await Promise.all([document.fonts.load('800 40px Mont
   $('simg').src=url;$('save').href=url;$('save').textContent=can?'Поділитися':'Зберегти';$('save').onclick=can?e=>{e.preventDefault();navigator.share({files:[file]}).catch(()=>{})}:null;$('shint').textContent=matchMedia('(pointer:coarse)').matches?'Або натисни на картинку й утримуй, щоб зберегти':'Додай у сторіс і познач '+CFG.handle;$('story').hidden=false}
 
 /* ───────── Запуск ───────── */
-$('lives').innerHTML='<svg viewBox="-50 -58 100 118"><use href="#shield"/></svg>'.repeat(3);$('ig').href=CFG.insta;$('ud').addEventListener('click',()=>{if(state==='play')pause();else $('ud').blur()});
+$('lives').innerHTML='<svg viewBox="-50 -58 100 118"><use href="#shield"/></svg>'.repeat(3);$('ig').href=CFG.insta;
+$('lkl').innerHTML=CFG.links.map(l=>'<div class="lg"><p>'+(l.mark==='ud'?'<svg class="u" viewBox="0 0 208 120" aria-hidden="true"><use href="#udp"/></svg>':'<svg viewBox="-50 -58 100 118" aria-hidden="true"><use href="#shield"/></svg>')+l.name+'</p><div class="two"><a class="alt" target="_blank" rel="noopener" aria-label="Instagram: '+l.name+'" href="'+l.insta+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.200"/><circle cx="17" cy="7" r=".6"/></svg>Instagram</a><a class="alt" target="_blank" rel="noopener" aria-label="Сайт: '+l.name+'" href="'+l.site+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Сайт</a></div></div>').join('');
+let lkey=false;
+function unlink(){$('links').hidden=true;if(state==='pause')$('res').focus({preventScroll:true});else if(lkey)$('ud').focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur()}
+$('ud').onclick=e=>{if(!$('links').hidden)return unlink();lkey=!e.detail;if(state==='play')pause();$('links').hidden=false;(lkey?$('lkl').querySelector('a'):$('links')).focus({preventScroll:true})};
+$('lkx').onclick=unlink;$('links').onclick=e=>{if(e.target===$('links'))unlink()};
 function thumbs(){const sv=[g,W,H,DPR,S,CX,CY,VX,VY,CH];const key=tkey;setHour(12);for(const q of document.querySelectorAll('canvas[data-k]')){const r=q.getBoundingClientRect(),d=2;if(!r.width)continue;q.width=r.width*d;q.height=r.height*d;g=q.getContext('2d');g.setTransform(d,0,0,d,0,0);S=min(r.width/112,r.height/60);CX=r.width/2;CY=r.height/2+2;VX=CX;VY=CY+260;CH=700;const cx=cam.x,cy=cam.y;cam.x=cam.y=0;model(CREW[q.dataset.k].m,0,0,-.12);cam.x=cx;cam.y=cy}[g,W,H,DPR,S,CX,CY,VX,VY,CH]=sv;if(key!==tkey)setHour(8)}
 const tap=(id,at,f)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset[at]!=null)f(b.dataset[at])}};
 tap('cars','k',choose);tap('ups','u',tune);tap('sf','s',i=>openSafe(+i));tap('prl','p',i=>swap(+i));
