@@ -472,7 +472,7 @@ addEventListener('keydown',e=>{const k=KM[e.code];if(k&&state==='play'){keys[k]=
   if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(!$('links').hidden)unlink();else if(!$('story').hidden)$('story').hidden=true;else if(!$('shop').hidden||!$('prizes').hidden)shut();else if(state==='play')pause();else if(state==='pause')resume()}
   if(e.code==='KeyM'&&!e.repeat)setMute(!mute);if((e.code==='Enter'||e.code==='Space')&&state==='menu'&&$('shop').hidden&&$('prizes').hidden&&$('links').hidden&&document.activeElement===document.body){e.preventDefault();begin()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null;if(state==='play')pause()}); // пішли в інше вікно: гра чекає на паузі
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{cv.setPointerCapture(e.pointerId)}catch(e){}});
 cv.addEventListener('pointermove',e=>{if(!joy||joy.id!==e.pointerId)return;joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;const l=hypot(joy.dx,joy.dy);if(l>56){joy.x+=joy.dx*(1-56/l);joy.y+=joy.dy*(1-56/l);joy.dx*=56/l;joy.dy*=56/l}});
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(joy&&joy.id===e.pointerId)joy=null});
@@ -560,7 +560,7 @@ function gift(x,y,z,r,i){const [c,b]=GIFT[i%5],l=up3(x,y,z),t=up3(x,y,z+r*1.500)
   g.fillStyle=sh(c,1.080);g.fillRect(t[0]-e,t[1]-e,e*2,e*2);g.fillStyle=sh(b);g.fillRect(t[0]-e*.2,t[1]-e,e*.4,e*2);g.fillRect(t[0]-e,t[1]-e*.2,e*2,e*.4);g.beginPath();g.ellipse(t[0]-e*.36,t[1]-e*.1,e*.38,e*.22,.5,0,TAU);g.ellipse(t[0]+e*.36,t[1]-e*.1,e*.38,e*.22,-.5,0,TAU);g.fill()}
 function snowman(x,y,i){const p=(z,r,c)=>{const q=up3(x,y,z);g.fillStyle=sh(c);g.beginPath();g.arc(q[0],q[1],r*S*q[2],0,TAU);g.fill();return q};g.fillStyle='rgba(16,24,58,.18)';g.beginPath();g.ellipse(X(x)+7*S,Y(y)+7*S,16*S,13*S,0,0,TAU);g.fill();p(4,15,'#e4edf6');p(20,11.500,'#f1f6fb');const h=p(34,8.500,'#ffffff');g.fillStyle=sh(['#e5322d','#1f55e0','#1fa83c'][i%3]);g.fillRect(h[0]-9*S,h[1]+4.500*S,18*S,3.500*S);g.fillStyle='#ff8a1f';poly(h[0],h[1]-1.500*S,h[0]+8*S,h[1]+1*S,h[0],h[1]+2*S);g.fill();g.fillStyle='#1b2030';g.beginPath();g.arc(h[0]-3*S,h[1]-2.500*S,1.200*S,0,TAU);g.arc(h[0]+3*S,h[1]-2.500*S,1.200*S,0,TAU);g.fill();g.fillStyle=sh('#3a4256');g.fillRect(h[0]-7*S,h[1]-8*S,14*S,2.500*S);g.fillRect(h[0]-4.500*S,h[1]-15*S,9*S,7.500*S)}
 /* Гірлянда по краю даху */
-function garland(x0,y0,x1,y1,s,o){const d=hypot(x1-x0,y1-y0),n=max(2,floor(d/(11*s))),f=floor(clock*2.200);for(let c=0;c<4;c++){g.fillStyle=BULB[c];g.globalAlpha=(c+f)%4?1:.4;g.beginPath();for(let i=c;i<=n;i+=4){const t=i/n,x=lerp(x0,x1,t),y=lerp(y0,y1,t)+(i%2)*1.600*s;g.moveTo(x+2*s,y);g.arc(x,y,2*s,0,TAU)}g.fill()}g.globalAlpha=1}
+function garland(x0,y0,x1,y1,s,o){const d=hypot(x1-x0,y1-y0),n=max(2,floor(d/(11*s)+.01)),f=floor(clock*2.200);for(let c=0;c<4;c++){g.fillStyle=BULB[c];g.globalAlpha=(c+f)%4?1:.4;g.beginPath();for(let i=c;i<=n;i+=4){const t=i/n,x=lerp(x0,x1,t),y=lerp(y0,y1,t)+(i%2)*1.600*s;g.moveTo(x+2*s,y);g.arc(x,y,2*s,0,TAU)}g.fill()}g.globalAlpha=1}
 /* Дід Мороз: стоїть у (x,y), зріст близько 90 */
 function moroz(x,y,s,wave){const L0=lift;lift=1;g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';const C=sh,R='#d8272b',D='#a9181f',F='#ffffff',w=sin(clock*3.200)*.28*wave,br=sin(clock*1.800)*.7;
   g.fillStyle='rgba(12,20,48,.28)';g.beginPath();g.ellipse(6,2,38,9,0,0,TAU);g.fill();
@@ -642,7 +642,7 @@ function building(b){
   const a=X(b.x0),c=Y(b.y0),e=X(b.x1),f=Y(b.y1),k=K(b.h),ex=x=>x+(x-VX)*(k-1),ey=y=>y+(y-VY)*(k-1),A=ex(a),C=ey(c),E=ex(e),F=ey(f);
   if(max(e,E)<0||min(a,A)>W||max(f,F)<0||min(c,C)>H)return;
   const wall=(x0,y0,x1,y1,l,id)=>{const X0=ex(x0),Y0=ey(y0),X1=ex(x1),Y1=ey(y1);g.fillStyle=sh(b.wall,l);poly(x0,y0,x1,y1,X1,Y1,X0,Y0);g.fill();
-    if(b.box||b.stall)return;const len=hypot(x1-x0,y1-y0)/S,n=max(1,floor(len/(b.glass?15:21))),fl=max(1,floor((b.h-6)/(b.glass?16:21))),fh=b.h/fl;
+    if(b.box||b.stall)return;const len=hypot(x1-x0,y1-y0)/S,n=max(1,floor(len/(b.glass?15:21)+.01)),fl=max(1,floor((b.h-6)/(b.glass?16:21))),fh=b.h/fl;
     const pt=(t,z)=>{const q=K(z)-1,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;return[x+(x-VX)*q,y+(y-VY)*q]};
     for(let lit=0;lit<2;lit++){g.fillStyle=lit?'#ffd977':sh(b.glass?'#5b93c9':'#5a6f8f',l+.1);g.beginPath();let any=0;for(let j=0;j<fl;j++)for(let i=0;i<n;i++){const on=((i*7+j*13+b.id*31+id*5)%10)<night*6.5?1:0;if(on!==lit)continue;any=1;const m=b.glass?.1:.27,t0=(i+m)/n,t1=(i+1-m)/n,z0=j*fh+fh*(b.glass?.12:.26),z1=j*fh+fh*(b.glass?.92:.8),p=pt(t0,z0),q=pt(t1,z0),r=pt(t1,z1),s=pt(t0,z1);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.lineTo(r[0],r[1]);g.lineTo(s[0],s[1]);g.closePath()}if(any)g.fill()}
     if(id===0&&(b.type==='shop'||b.type==='cafe'||b.type==='med')){const p=pt(.04,13),q=pt(.96,13),r=pt(.96,22),s=pt(.04,22);g.fillStyle=sh({shop:'#e8543f',cafe:'#8b5a3c',med:'#23a455'}[b.type]);poly(...p,...q,...r,...s);g.fill()}
@@ -673,6 +673,14 @@ function seaside(){if(Y(-60)<-90*S)return;const ring=(x,y,z,r,c,l=1)=>{const k=K
   const L=95,M=-236;disc(L,M,34,'#a9b0bd');for(let z=0;z<=92;z+=3)ring(L,M,z,17-z*.085,floor(z/16)%2?'#e5432f':'#ffffff',.95);ring(L,M,96,12,'#33405f');ring(L,M,102,9,'#ffe08a');ring(L,M,108,7,'#e5432f');
   if(night>.15){const k=K(102),x=X(L),y=Y(M),u=x+(x-VX)*(k-1),v=y+(y-VY)*(k-1),a=clock*.9;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=night*.8;g.translate(u,v);for(const s of [0,PI]){g.save();g.rotate(a+s);g.scale(S,S);g.drawImage(glow.cone,0,-60,520,120);g.restore()}g.restore()}
   const D=[3*P+R+115,-17];ring(D[0],D[1],2,15,'#cfc5b2');for(let z=4;z<18;z+=2)ring(D[0],D[1],z,8,'#c9907c');for(let z=18;z<36;z+=2)ring(D[0],D[1],z,4.500,'#4f7d6d');ring(D[0],D[1],38,3.200,'#6a9d8a')}
+/* Хто кого закриває: ближчий до точки зору малюється пізніше. Порядок не стрибає, поки камера їде */
+function layers(o){const vx=cam.x+(VX-CX)/S,vy=cam.y+(VY-CY)/S,n=o.length,out=[],seen=new Uint8Array(n);
+  const it=o.map(q=>{const b=q[1],s=b.wall?0:b.tr?6:2,r=b.wall?0:b.tr?b.r*1.2:b.dm?70:5,h=b.dm?1:b.h||46,k=K(h),x0=b.wall?b.x0:b.x-s,x1=b.wall?b.x1:b.x+s,y0=b.wall?b.y0:b.y-s,y1=b.wall?b.y1:b.y+s,u0=x0-r,u1=x1+r,w0=y0-r-(b.dm?50:0),w1=y1+r;
+    return{b,h,x0,x1,y0,y1,l:min(u0,vx+(u0-vx)*k),r:max(u1,vx+(u1-vx)*k),t:min(w0,vy+(w0-vy)*k),d:max(w1,vy+(w1-vy)*k)}});
+  const side=(a0,a1,b0,b1,v)=>a1<=b0?(v<=a1?1:v>=b0?-1:0):b1<=a0?(v<=b1?-1:v>=a0?1:0):0;
+  const over=(a,b)=>side(a.x0,a.x1,b.x0,b.x1,vx)+side(a.y0,a.y1,b.y0,b.y1,vy)||a.h-b.h||a.x0-b.x0||a.y0-b.y0;
+  const put=i=>{if(seen[i])return;seen[i]=1;const a=it[i];for(let j=0;j<n;j++){if(seen[j])continue;const b=it[j];if(a.l<b.r&&b.l<a.r&&a.t<b.d&&b.t<a.d&&over(a,b)>0)put(j)}out.push(a.b)};
+  for(let i=0;i<n;i++)put(i);return out}
 function render(full=1){
   VX=CX;VY=CY+min(H*.4,330*S);CH=clamp(H/S*1.12,950,1500);g.setTransform(DPR,0,0,DPR,0,0);if(shake&&full)g.translate((random()-.5)*shake,(random()-.5)*shake);g.lineJoin='round';g.lineCap='butt';
   ground();shadows();
@@ -693,8 +701,8 @@ function render(full=1){
   for(const c of trams())if(vis(c.x-80,c.y-60,c.x+80,c.y+60))model(c.m,c.x,c.y,c.a);
   for(const [x,y,c,p] of crowd)if(vis(x-9,y-9,x+9,y+9)){const o=abs(sin(clock*5+p))*4;disc(x,y-o,4.600,c);disc(x,y-o-3.500,2.900,'#f0c4a0')}
   lift=1;model(CREW[car].m,pl.x,pl.y,pl.a);lift=0;
-  const o=[];for(const b of blds)o.push([hypot(X(b.cx)-VX,Y(b.cy)-VY),b]);if(NYW)o.push([hypot(X(DED.x)-VX,Y(DED.y)-VY),DED]);for(const t of trees)if(vis(t.x-50,t.y-50,t.x+50,t.y+90,t.big?130*S:0))o.push([hypot(X(t.x)-VX,Y(t.y)-VY),t]);for(const p of posts)if(vis(p.x,p.y,p.x,p.y,60))o.push([hypot(X(p.x)-VX,Y(p.y)-VY),p]);
-  o.sort((a,b)=>b[0]-a[0]);seaside();for(const [,b] of o)b.dm?vis(b.x-70,b.y-20,b.x+70,b.y+110)&&moroz(X(b.x),Y(b.y),S*.92,1):b.tr?treeDraw(b):b.lp?lampPost(b):building(b);
+  const o=[];for(const b of blds)if(vis(b.x0,b.y0,b.x1,b.y1,150*S))o.push([hypot(X(b.cx)-VX,Y(b.cy)-VY),b]);if(NYW)o.push([hypot(X(DED.x)-VX,Y(DED.y)-VY),DED]);for(const t of trees)if(vis(t.x-50,t.y-50,t.x+50,t.y+90,t.big?130*S:0))o.push([hypot(X(t.x)-VX,Y(t.y)-VY),t]);for(const p of posts)if(vis(p.x,p.y,p.x,p.y,60))o.push([hypot(X(p.x)-VX,Y(p.y)-VY),p]);
+  o.sort((a,b)=>b[0]-a[0]);seaside();for(const b of layers(o))b.dm?vis(b.x-70,b.y-20,b.x+70,b.y+110)&&moroz(X(b.x),Y(b.y),S*.92,1):b.tr?treeDraw(b):b.lp?lampPost(b):building(b);
   if(!full)return;
   for(const p of pick_)if(p.k==='gift'&&!(p.life<3&&blink%2)){g.fillStyle='rgba(12,20,48,.26)';g.beginPath();g.ellipse(X(p.x)+5*S,Y(p.y)+6*S,p.r*1.2*S,p.r*S,0,0,TAU);g.fill();if(p.z>0){const c=up3(p.x,p.y,p.z+58);const b=up3(p.x,p.y,p.z+24);g.strokeStyle='#fff';g.lineWidth=1.500*S;g.beginPath();for(const o of [-20,-7,7,20]){g.moveTo(b[0],b[1]);g.lineTo(c[0]+o*S,c[1]+3*S)}g.stroke();g.fillStyle='#e5322d';g.beginPath();g.arc(c[0],c[1]+4*S,23*S,PI,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(c[0]-8*S,c[1]+4*S);g.quadraticCurveTo(c[0]-6*S,c[1]-15*S,c[0],c[1]-19*S);g.quadraticCurveTo(c[0]+6*S,c[1]-15*S,c[0]+8*S,c[1]+4*S);g.fill()}lift=1;gift(p.x,p.y,p.z+(p.z>0?0:3+3*sin(clock*5+p.i)),p.r,p.i);lift=0}
   for(const p of pick_)if(p.k!=='gift'){const k=K(24+4*sin(clock*4)),x=X(p.x),y=Y(p.y),u=x+(x-VX)*(k-1),v=y+(y-VY)*(k-1),r=20*S;if(p.life<3&&blink%2)continue;g.fillStyle='rgba(12,20,48,.3)';g.beginPath();g.ellipse(x,y,15*S,11*S,0,0,TAU);g.fill();g.fillStyle=p.k==='cafe'?'#ffc60b':p.k==='safe'?'#0b1f4d':'#1fa83c';g.beginPath();g.arc(u,v,r,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=3*S;g.stroke();glyph(p.k,u,v,24*S,p.k==='cafe'?'#0b1f4d':p.k==='safe'?'#ffc60b':'#fff')}
@@ -717,7 +725,10 @@ function pin(a){const b=a.b,k=K(b.h),gx=X(b.cx),gy=Y(b.cy);let x=gx+(gx-VX)*(k-1
   g.fillStyle='#0b1f4d';rr(-19,r+(off?4:-1),38,20,7);g.fill();g.fillStyle='#fff';g.font='800 14px Montserrat,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(max(0,a.left).toFixed(a.left<10?1:0).replace('.',','),0,r+(off?14.500:9.500));g.restore()}
 
 /* ───────── Камера та цикл ───────── */
-function resize(){W=innerWidth;H=innerHeight;DPR=min(devicePixelRatio||1,W*H>1.6e6?1.5:2);cv.width=round(W*DPR);cv.height=round(H*DPR)}
+/* Якщо телефон не встигає малювати, трохи зменшуємо чіткість. Не допомогло: повертаємо як було */
+let ema=16,slow=0,cut=0,ref=0,tuned=false;
+function pace(ms){if(tuned||ms>200)return;ema+=(ms-ema)*.06;slow=ema>25?slow+ms:0;if(slow<1500)return;slow=0;if(cut&&ema>ref*.85){cut--;tuned=true}else if(cut<2){ref=ema;cut++}else{tuned=true;return}resize()}
+function resize(){W=innerWidth;H=innerHeight;DPR=min(devicePixelRatio||1,W*H>1.6e6?1.5:2)*[1,.75,.6][cut];cv.width=round(W*DPR);cv.height=round(H*DPR)}
 let menuTop=200; // де починається панель меню на телефоні
 const base=()=>clamp(Math.sqrt(W*H)/930,.56,1.9);
 function camera(dt,snap){const m=state==='menu',tall=W<=760||W<=H,z=m?1:0;menuZoom=snap?z:menuZoom+(z-menuZoom)*min(1,dt*3);S=base()*(1+menuZoom*(tall?.28:.55));
@@ -728,7 +739,7 @@ function camera(dt,snap){const m=state==='menu',tall=W<=760||W<=H,z=m?1:0;menuZo
 let last=0,hudK='';
 function hud(){const h=8+T/CFG.shift*24,hh=floor(h)%24,mm=floor((h%1)*6)*10,m=mult(),cs=st.road+st.pay+st.gift+st.ded,k=[cs,st.score,st.lives,hh,mm,m].join();if(k!==hudK){hudK=k;$('time').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('pts').textContent=fmt(st.score);$('cns').textContent=fmt(cs);$('mult').hidden=m<=1;$('mult').textContent='×'+String(m).replace('.',',');
     [...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=st.lives));$('lives').setAttribute('aria-label','Залишилось спроб: '+max(0,st.lives))}$('prog').style.width=T/CFG.shift*100+'%';if(!$('hint').hidden&&st.moved>1.6)$('hint').hidden=true}
-function frame(t){const dt=min(.034,(t-last)/1000||0);last=t;
+function frame(t){const dt=min(.034,(t-last)/1000||0);if(state==='play')pace(t-last);last=t;
   if(state==='play'){step(dt);if(state==='play'){hud();msgT-=dt;if(msgT<0)$('msg').classList.add('away')}}else if(state!=='pause')moveTraffic(dt);
   if(state!=='pause')fx(dt);if(eng){const v=hypot(pl.vx,pl.vy);eng.frequency.value=46+v*.19;engG.gain.value=state==='play'?.05+v*.00012:0}
   camera(dt);render();requestAnimationFrame(frame)}
