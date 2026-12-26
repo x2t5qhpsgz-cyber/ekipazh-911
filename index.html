@@ -37,7 +37,7 @@ button{cursor:pointer;border:0}
 #lives svg.off{opacity:.22;transform:scale(.8)}
 #clock{flex-direction:column;justify-content:center;gap:3px;font-size:20px;line-height:1;min-width:92px}
 #clock i{display:block;width:100%;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
-#clock b{display:block;height:100%;width:0;background:var(--yel)}
+#clock b{display:block;height:100%;width:100%;background:var(--yel)}
 #score{justify-self:end;flex-direction:column;justify-content:center;align-items:flex-end;gap:4px;font-size:18px;line-height:1}
 .ln{display:flex;align-items:center;gap:6px}
 #mult{background:var(--yel);color:var(--navy);border-radius:6px;padding:2px 6px;font-size:13px}
@@ -190,7 +190,7 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 <div id="hud" hidden>
   <div class="bar">
     <div class="chip" id="lives" role="img" aria-label="Залишилось спроб: 3"></div>
-    <div class="chip" id="clock"><span id="time">08:00</span><i><b id="prog"></b></i></div>
+    <div class="chip" id="clock"><span id="time">2:00</span><i><b id="prog"></b></i></div>
     <div class="chip" id="score"><span class="ln"><span id="pts">0</span><span id="mult" hidden></span></span><span class="ln" id="cn"><svg class="co" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#coin"/></svg><span id="cns">0</span></span></div>
   </div>
   <div id="msg" class="away" aria-live="polite">
@@ -273,7 +273,7 @@ h1,h2{margin:0;font-weight:800;font-size:clamp(30px,3.1vw,42px);line-height:1.05
 /* ───────── Налаштування: тут можна міняти без знання коду ───────── */
 const CFG={
   newYear:true,              // новорічне оформлення: сніг, ялинки, Дід Мороз. Після свят постав false
-  shift:120,                 // тривалість зміни в секундах (= 24 ігрові години)
+  shift:120,                 // тривалість зміни в секундах, угорі йде зворотний відлік
   promo:'',                  // текст акції на фінальному екрані, наприклад: 'Покажи результат і отримай ...'
   insta:'https://www.instagram.com/ukrohorona',
   handle:'@ukrohorona',
@@ -293,7 +293,7 @@ const CFG={
 const $=i=>document.getElementById(i),cv=$('c'),main=cv.getContext('2d',{alpha:false});
 let g=main,W=0,H=0,DPR=1,S=1,CX=0,CY=0,VX=0,VY=0,CH=1000;
 const cam={x:0,y:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {PI,sin,cos,abs,min,max,hypot,floor,round,random,atan2,exp}=Math,TAU=PI*2;
+const {PI,sin,cos,abs,min,max,hypot,floor,ceil,round,random,atan2,exp}=Math,TAU=PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[floor(random()*a.length)];
 const adiff=(a,b)=>{let d=(a-b)%TAU;return d>PI?d-TAU:d<-PI?d+TAU:d};
 const fmt=n=>String(round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
@@ -416,9 +416,9 @@ const UPC=[100,300,700],UP={ // ціни рівнів і самі поліпше
   turbo:{n:'Термос із кавою',d:'Турбо довше на 1 с',i:'M4 6h13v2h2a3.300 3.300 0 0 1 0 7h-2.300A5 5 0 0 1 12 19H9a5 5 0 0 1-5-5zM17 10v3h2a1.500 1.500 0 0 0 0-3z'},
   mag:{n:'Магніт',d:'Монети самі летять до машини',i:'M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0zM4 5.500h5V7H4zM15 5.500h5V7h-5z'}};
 const DAILY=[50,75,100,125,150,200,300]; // бонус дня, сім днів поспіль
-const TASKS=[ // текст, нагорода, умова (s: зміна, ok: доїхав до кінця доби)
+const TASKS=[ // текст, нагорода, умова (s: зміна, ok: доїхав до кінця зміни)
   ['Закрий 3 виклики за зміну',40,s=>s.saved>=3],['Збери 25 монет на дорогах',40,s=>s.road>=25],['Закрий 4 виклики поспіль',60,s=>s.bestSer>=4],['Відкрий сейф у місті',60,s=>s.safes>=1],
-  ['Закрий 8 викликів за зміну',80,s=>s.saved>=8],['Доїдь на виклик швидше ніж за 4 секунди',80,s=>s.fast>0&&s.fast<4],['Здай зміну: протримайся всю добу',120,(s,ok)=>ok],['Збери 60 монет на дорогах',120,s=>s.road>=60],
+  ['Закрий 8 викликів за зміну',80,s=>s.saved>=8],['Доїдь на виклик швидше ніж за 4 секунди',80,s=>s.fast>0&&s.fast<4],['Здай зміну: протримайся до кінця',120,(s,ok)=>ok],['Збери 60 монет на дорогах',120,s=>s.road>=60],
   ['Закрий 8 викликів поспіль',150,s=>s.bestSer>=8],['Здай зміну, маючи не більше 3 подряпин',200,(s,ok)=>ok&&s.crash<=3],['Здай зміну з трьома щитами',250,(s,ok)=>ok&&s.lives>=3],['Набери 10 000 очок за зміну',400,s=>s.score>=10000]];
 function task(ok){const t=TASKS[bk.task];if(!t||st.task||!t[2](st,ok))return;st.task=t[1];bk.task++;earn(t[1]);sfx.win();say('Завдання виконано: +'+word(t[1]),t[0],'good')}
 
@@ -737,8 +737,8 @@ function camera(dt,snap){const m=state==='menu',tall=W<=760||W<=H,z=m?1:0;menuZo
   if(!m){const l=CX/S-210,r=WX+210-(W-CX)/S,t=CY/S-390,b=WY+190-(H-CY)/S;tx=l<r?clamp(tx,l,r):WX/2;ty=t<b?clamp(ty,t,b):WY/2}
   const f=snap?1:min(1,dt*5);cam.x+=(tx-cam.x)*f;cam.y+=(ty-cam.y)*f}
 let last=0,hudK='';
-function hud(){const h=8+T/CFG.shift*24,hh=floor(h)%24,mm=floor((h%1)*6)*10,m=mult(),cs=st.road+st.pay+st.gift+st.ded,k=[cs,st.score,st.lives,hh,mm,m].join();if(k!==hudK){hudK=k;$('time').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('pts').textContent=fmt(st.score);$('cns').textContent=fmt(cs);$('mult').hidden=m<=1;$('mult').textContent='×'+String(m).replace('.',',');
-    [...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=st.lives));$('lives').setAttribute('aria-label','Залишилось спроб: '+max(0,st.lives))}$('prog').style.width=T/CFG.shift*100+'%';if(!$('hint').hidden&&st.moved>1.6)$('hint').hidden=true}
+function hud(){const lf=max(0,ceil(CFG.shift-T)),m=mult(),cs=st.road+st.pay+st.gift+st.ded,k=[cs,st.score,st.lives,lf,m].join();if(k!==hudK){hudK=k;$('time').textContent=floor(lf/60)+':'+String(lf%60).padStart(2,'0');$('pts').textContent=fmt(st.score);$('cns').textContent=fmt(cs);$('mult').hidden=m<=1;$('mult').textContent='×'+String(m).replace('.',',');
+    [...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=st.lives));$('lives').setAttribute('aria-label','Залишилось спроб: '+max(0,st.lives))}$('prog').style.width=max(0,1-T/CFG.shift)*100+'%';if(!$('hint').hidden&&st.moved>1.6)$('hint').hidden=true}
 function frame(t){const dt=min(.034,(t-last)/1000||0);if(state==='play')pace(t-last);last=t;
   if(state==='play'){step(dt);if(state==='play'){hud();msgT-=dt;if(msgT<0)$('msg').classList.add('away')}}else if(state!=='pause')moveTraffic(dt);
   if(state!=='pause')fx(dt);if(eng){const v=hypot(pl.vx,pl.vy);eng.frequency.value=46+v*.19;engG.gain.value=state==='play'?.05+v*.00012:0}
